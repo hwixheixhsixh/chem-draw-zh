@@ -85,7 +85,8 @@ node apply-cn-names.mjs D:\path\to\Octet-Draw   # 中文俗名 → 结构
 - 字体回退用的是**系统字体名**，不打包字体文件（思源黑体全量 10 MB+）。macOS 上会把 `Microsoft YaHei`
   落到 `PingFang SC`，Linux 落到 `Noto Sans CJK SC`，都已在回退链里。
 - 避头尾（标点不出现在行首）只做了最小处理：CJK 断点包含全角标点，未做完整的禁则排版。
-- IME 修复只覆盖标签框与图注框；表格单元格等其他输入点若发现同类问题，按同样方式补 `isComposing` 守卫。
+- IME 修复覆盖 4 个输入点（图注/富文本框、原子标签框、表格单元格、正文编辑框）；
+  其余输入点若发现同类问题，按同样方式补 `isComposing` 守卫。
 
 ## 许可
 
