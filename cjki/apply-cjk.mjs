@@ -38,35 +38,12 @@ export function advance(ch: string, size: number): number {
 }
 
 // ---------- 2) richtext.ts：wrap() 支持 CJK 断行 ----------
+// 断行补丁各版缩进不同（upstream v1.1.1 是 6/8 空格，v1.1.2 是 8/10），
+// 由 apply-cjk-wrap.mjs 按实际缩进处理；这里只做一次状态检查，不重复改。
 {
   let t = read('src/richtext.ts');
-  if (t.includes(MARK)) { console.log('[2/3] richtext.ts 已打过补丁'); }
-  else {
-    const old = `        let brk = -1;
-        for (let i = from + 1; i < end; i++) {
-          if (text[i] !== " ") continue;
-          if (measure(from, i) <= max || brk < 0) brk = i;
-          if (measure(from, i) > max) break;
-        }`;
-    const neu = `${MARK} 中文没有空格：CJK 字符之间也是断行点（避头尾：标点不放在行首）。
-        let brk = -1;
-        for (let i = from + 1; i < end; i++) {
-          const cjk = CJK_BREAK.test(text[i - 1]) || CJK_BREAK.test(text[i]);
-          if (text[i] !== " " && !cjk) continue;
-          if (measure(from, i) <= max || brk < 0) brk = i;
-          if (measure(from, i) > max) break;
-        }`;
-    if (!t.includes(old)) { console.error('!! richtext.ts 结构与预期不符，跳过'); }
-    else {
-      t = t.replace(old, neu);
-      // 在 wrap 前插入常量
-      t = t.replace('export function wrap(', `${MARK} 可断行处的中文字符（汉字、假名、全角标点）。
-const CJK_BREAK = /[\\u2E80-\\u9FFF\\uAC00-\\uD7A3\\uF900-\\uFAFF\\uFE30-\\uFE4F\\uFF00-\\uFF60]/;
-export function wrap(`);
-      write('src/richtext.ts', t); n++;
-      console.log('[2/3] richtext.ts：wrap() 支持 CJK 断行');
-    }
-  }
+  if (t.includes('CJK_BREAK')) { console.log('[2/3] richtext.ts 已打过补丁'); }
+  else { console.log('[2/3] richtext.ts 的断行改动由 apply-cjk-wrap.mjs 负责，本脚本跳过'); }
 }
 
 // ---------- 3) docstyle.ts：fontStack 加中文回退 ----------
