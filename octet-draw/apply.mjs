@@ -40,6 +40,7 @@ console.log('[1/7] 已生成 public/zh.js');
     .filter(k => k.length >= 2 && !/^[A-Z][a-z]?$/.test(k))
     .sort((a, b) => b.length - a.length);
   const srcDir = rel('src-tauri/src');
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   let n = 0;
   for (const f of fs.readdirSync(srcDir).filter(x => x.endsWith('.rs'))) {
     const p = path.join(srcDir, f);
@@ -48,9 +49,13 @@ console.log('[1/7] 已生成 public/zh.js');
     for (const k of keys) {
       const needle = '"' + escRust(k) + '"';
       if (!text.includes(needle)) continue;
-      const parts = text.split(needle);
-      n += parts.length - 1;
-      text = parts.join('"' + escRust(dict[k]) + '"');
+      // 跳过字节串字面量 b"..."：Rust 不允许其中出现非 ASCII。曾把 PDF 字典键 b"Length"
+      // 译成 b"长度"，既编译不过、语义也错——那是数据键，不是界面文字。
+      const re = new RegExp('(?<!b)' + esc(needle), 'g');
+      const hits = text.match(re);
+      if (!hits) continue;
+      n += hits.length;
+      text = text.replace(re, '"' + escRust(dict[k]) + '"');
     }
     if (text !== before) fs.writeFileSync(p, text, 'utf8');
   }

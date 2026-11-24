@@ -103,6 +103,17 @@
     }    // 8) 快捷键表格行：Change X / Remove X
     var mChg = /^Change (.+)$/.exec(key);
     if (mChg) return '更改 ' + mChg[1];
+    // 带位置的 Remove 要先匹配，否则会被下面的通用规则切成半中半英
+    // （「Remove taxol from Home」曾译成「移除 taxol from Home」）。
+    var mHome = /^Remove (.+) from Home$/.exec(key);
+    if (mHome) return '从首页移除 ' + mHome[1];
+    var mExp = /^Remove (.+) from Experiments$/.exec(key);
+    if (mExp) return '从实验中移除 ' + mExp[1];
+    var mFolder = /^Remove (.+) from folder$/.exec(key);
+    if (mFolder) return '从文件夹中移除 ' + mFolder[1];
+    // 首页缩略图的「名称: folder and thumbnail」
+    var mThumb = /^(.+): folder and thumbnail$/.exec(key);
+    if (mThumb) return mThumb[1] + '：文件夹与缩略图';
     var mRem = /^Remove (.+)$/.exec(key);
     if (mRem) return '移除 ' + mRem[1];    // 去掉结尾标点再试
     var stripped = key.replace(/[\s:.!?…]+$/, '');
@@ -132,7 +143,7 @@
   }
 
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1, TEXTAREA: 1, SVG: 1, CANVAS: 1, NOSCRIPT: 1, KBD: 1, SAMP: 1 };
-  var ATTRS = ['title', 'placeholder', 'aria-label', 'aria-description', 'alt', 'data-tooltip', 'data-title'];
+  var ATTRS = ['title', 'placeholder', 'aria-label', 'aria-description', 'alt', 'data-tooltip', 'data-title', 'data-tip'];
 
   function translatableText(text) {
     if (!text) return null;
