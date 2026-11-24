@@ -1,4 +1,4 @@
-// 中文俗名 → SMILES（内置离线表，自动生成，请勿手改）
+﻿// 中文俗名 → SMILES（内置离线表，自动生成，请勿手改）
 // 数据来源：Wikidata 化合物条目（P233 canonical SMILES），逐条经 Indigo 解析校验。
 // 生成：tools/build-cn-names.mjs + tools/emit-cn-names.mjs
 // 校验：src/cn-names.check.ts
@@ -128,13 +128,13 @@ export const CN_NAMES: Record<string, string> = {
   "纳洛酮": "C=CCN1CCC23C4C(=O)CCC2(C1CC5=C3C(=C(C=C5)O)O4)O",
   "萘普生": "CC(C1=CC2=C(C=C1)C=C(C=C2)OC)C(=O)O",
   "尼古丁": "N=1C=CC=C(C1)C2N(C)CCC2",
-  "柠檬烯": "COC1=CC(=C2C=CC(=O)OC2=C1)OC",
+  "柠檬烯": "CC1=CCC(CC1)C(=C)C",
   "帕罗西汀": "C1CNCC(C1C2=CC=C(C=C2)F)COC3=CC4=C(C=C3)OCO4",
   "哌替啶": "CCOC(=O)C1(CCN(CC1)C)C2=CC=CC=C2",
   "泼尼松": "CC12CC(=O)C3C(C1CCC2(C(=O)CO)O)CCC4=CC(=O)C=CC34C",
   "泼尼松龙": "CC12CC(C3C(C1CCC2(C(=O)CO)O)CCC4=CC(=O)C=CC34C)O",
   "脯氨酸": "C1CC(NC1)C(=O)O",
-  "葡萄糖": "C(C(C(C(C(C(=O)[O-])O)O)O)O)O.C(C(C(C(C(C(=O)[O-])O)O)O)O)O.[Ca+2]",
+  "葡萄糖": "OCC1OC(O)C(O)C(O)C1O",
   "普鲁卡因": "CCN(CC)CCOC(=O)C1=CC=C(C=C1)N",
   "普萘洛尔": "CC(C)NCC(COC1=CC=CC2=CC=CC=C21)O",
   "齐多夫定": "CC1=CN(C(=O)NC1=O)C2CC(C(O2)CO)N=[N+]=[N-]",
@@ -173,7 +173,7 @@ export const CN_NAMES: Record<string, string> = {
   "褪黑素": "CC(=O)NCCC1=CNC2=C1C=C(C=C2)OC",
   "万古霉素": "CC1C(C(CC(O1)OC2C(C(C(OC2OC3=C4C=C5C=C3OC6=C(C=C(C=C6)C(C(C(=O)NC(C(=O)NC5C(=O)NC7C8=CC(=C(C=C8)O)C9=C(C=C(C=C9C(NC(=O)C(C(C1=CC(=C(O4)C=C1)Cl)O)NC7=O)C(=O)O)O)O)CC(=O)N)NC(=O)C(CC(C)C)NC)O)Cl)CO)O)O)(C)N)O",
   "维生素A": "CC1=C(C(CCC1)(C)C)C=CC(=CC=CC(=CCO)C)C",
-  "维生素B1": "CC1=CC2=C(C=C1C)N(C=N2)C3C(C(C(O3)CO)OP(=O)([O-])OC(C)CNC(=O)CCC4(C(C5C6(C(C(C(=N6)C(=C7C(C(C(=N7)C=C8C(C(C(=N8)C(=C4[N-]5)C)CCC(=O)N)(C)C)CCC(=O)N)(C)CC(=O)N)C)CCC(=O)N)(C)CC(=O)N)C)CC(=O)N)C)O.[C-]#N.[Co+3]",
+  "维生素B1": "Cc1ncc(C[n+]2csc(CCO)c2C)c(N)n1",
   "维生素C": "OC[CH](O)[CH]1OC(=O)C(=C1O)O",
   "维生素D": "CC(C)CCCC(C)C1CCC2C1(CCCC2=CC=C3CC(CCC3=C)O)C",
   "维生素E": "CC1=C2C(=C(C(=C1C)OC(=O)C)C)CCC(O2)(C)CCCC(C)CCCC(C)CCCC(C)C",
@@ -261,7 +261,7 @@ export const CN_NAMES: Record<string, string> = {
   "丙烯腈": "C=CC#N",
   "甲基丙烯酸甲酯": "CC(=C)C(=O)OC",
   "对苯二甲酸": "OC(=O)C1=CC=C(C=C1)C(=O)O",
-  "脱氧核糖": "C(C1C(C(C(O1)O)O)O)O",
+  "脱氧核糖": "OCC1OC(O)CC1O",
   "乳糖": "C(C1C(C(C(C(O1)OC2C(C(C(C(O2)CO)O)O)O)O)O)O)O",
   "甲基橙": "CN(C)C1=CC=C(C=C1)N=NC2=CC=C(C=C2)S(=O)(=O)[O-].[Na+]",
   "酚酞": "OC1=CC=C(C=C1)C2(C3=CC=CC=C3C(=O)O2)C4=CC=C(C=C4)O",

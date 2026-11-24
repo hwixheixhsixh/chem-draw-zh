@@ -1,4 +1,4 @@
-// 中文俗名 → 结构：接入 Octet 的名称解析链
+﻿// 中文俗名 → 结构：接入 Octet 的名称解析链
 // 用法: node apply-cn-names.mjs <上游仓库目录>
 // 做法：
 //   1) 复制 cn-names.ts（内置中文名表）
@@ -19,14 +19,19 @@ let n = 0;
 {
   const src = fs.readFileSync(path.join(here, 'cn-names.ts'), 'utf8');
   fs.writeFileSync(rel('src/cn-names.ts'), src, 'utf8');
-  console.log('[1/3] src/cn-names.ts 已就位');
+  console.log('[1/4] src/cn-names.ts 已就位');
+  // 校验脚本：一条查表数据（Indigo 校验分子式），一条查 UI 接线（名称框与搜索建议）。
+  for (const [file, label] of [['cn-names.check.ts', '表数据校验'], ['cn-names.wiring.check.ts', 'UI 接线校验']]) {
+    const from = path.join(here, file);
+    if (fs.existsSync(from)) { fs.writeFileSync(rel(`src/${file}`), fs.readFileSync(from, 'utf8'), 'utf8'); console.log(`    ${label} ${file} 已就位`); }
+  }
 }
 
 // ---------- 2) nameToSmiles 接入 ----------
 {
   const p = rel('src/names.ts');
   let t = fs.readFileSync(p, 'utf8');
-  if (t.includes('CN_NAMES')) { console.log('[2/3] names.ts 已接入，跳过'); }
+  if (t.includes('CN_NAMES')) { console.log('[2/4] names.ts 已接入，跳过'); }
   else {
     // import
     const importAnchor = 'import { COMMON, commonKey } from "./common.ts";';
@@ -68,36 +73,43 @@ export function cnNamesStarting(typed: string, most = 8): string[] {
     t = t.replace('function one(s: string): string | undefined {', helper + '\nfunction one(s: string): string | undefined {');
     fs.writeFileSync(p, t, 'utf8');
     n++;
-    console.log('[2/3] names.ts：nameToSmiles 接入中文表');
+    console.log('[2/4] names.ts：nameToSmiles 接入中文表');
   }
 }
 
 // ---------- 3) 搜索建议接入 ----------
+// 注意：判断条件不能写成 t.includes('cnNamesStarting(typed')——辅助函数自身的定义
+// `export function cnNamesStarting(typed: string...` 就含这个子串，会让本步永远跳过。
+// 要判断注入点自己的标记。
 {
   const p = rel('src/names.ts');
   let t = fs.readFileSync(p, 'utf8');
-  const old = `export function namesStarting(typed: string, most = 8): string[] {`;
-  if (!t.includes(old)) { console.error('!! 找不到 namesStarting'); process.exit(1); }
-  if (t.includes('cnNamesStarting(typed')) { console.log('[3/3] 搜索建议已接入，跳过'); }
+  const MARK3 = `${MARK} 中文名建议`;
+  if (t.includes(MARK3)) { console.log('[3/4] 搜索建议已接入，跳过'); }
   else {
-    // 在函数体开头把中文建议并进去
-    const bodyStart = t.indexOf(old);
-    const braceAt = t.indexOf('{', bodyStart);
-    const inject = `\n  ${MARK} 中文名建议：输入「阿司」给出「阿司匹林」。\n  const cnHits = cnNamesStarting(typed, most);\n`;
-    t = t.slice(0, braceAt + 1) + inject + t.slice(braceAt + 1);
-    // 找到 return 语句，合并中文结果
-    const retMatch = /(\n\s*return )([^;]+);/.exec(t.slice(braceAt));
-    if (retMatch) {
-      const at = braceAt + retMatch.index;
-      const replaced = `${retMatch[1]}[...new Set([...cnHits, ...${retMatch[2]}])].slice(0, most);`;
-      t = t.slice(0, at) + replaced + t.slice(at + retMatch[0].length);
-      fs.writeFileSync(p, t, 'utf8');
-      n++;
-      console.log('[3/3] namesStarting：并入中文建议');
-    } else {
-      console.error('!! namesStarting 的 return 结构不符，跳过建议接入');
+    const head = `export function namesStarting(typed: string, most = 8): string[] {
+  const q = commonKey(typed.trim());
+  if (!q) return [];`;
+    const headNew = `export function namesStarting(typed: string, most = 8): string[] {
+  ${MARK3}：输入「阿司」给出「阿司匹林」，与英文建议一起排序。
+  const cnHits = cnNamesStarting(typed, most);
+  const q = commonKey(typed.trim());
+  if (!q) return cnHits;`;
+    if (!t.includes(head)) { console.error('!! namesStarting 结构不符，跳过建议接入'); }
+    else {
+      t = t.replace(head, headNew);
+      const ret = `  return [...mine, ...octetStarting(typed, q, most - mine.length).filter((n) => !own.has(commonKey(n)))];`;
+      const retNew = `  return [...new Set([...cnHits, ...mine, ...octetStarting(typed, q, most - mine.length).filter((n) => !own.has(commonKey(n)))])].slice(0, most);`;
+      if (!t.includes(ret)) { console.error('!! namesStarting 的 return 结构不符，跳过建议接入'); }
+      else {
+        t = t.replace(ret, retNew);
+        fs.writeFileSync(p, t, 'utf8');
+        n++;
+        console.log('[3/4] namesStarting：并入中文建议');
+      }
     }
   }
 }
 
 console.log(`\n完成 ${n} 处改动。`);
+
