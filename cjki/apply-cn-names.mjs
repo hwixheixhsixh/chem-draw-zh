@@ -1,4 +1,4 @@
-﻿// 中文俗名 → 结构：接入 Octet 的名称解析链
+// 中文俗名 → 结构：接入 Octet 的名称解析链
 // 用法: node apply-cn-names.mjs <上游仓库目录>
 // 做法：
 //   1) 复制 cn-names.ts（内置中文名表）
@@ -38,15 +38,31 @@ let n = 0;
     if (!t.includes(importAnchor)) { console.error('!! 找不到 import 锚点'); process.exit(1); }
     t = t.replace(importAnchor, importAnchor + '\n' + `${MARK} 中文俗名表（离线）：阿司匹林、布洛芬、咖啡因… 由 Wikidata 生成并校验。\nimport { CN_NAMES } from "./cn-names.ts";`);
 
-    // 在 nameToSmiles 的自有词典之后、OPSIN 之前插入
-    const old = `  // "rna: AACGUU" and "dna: ATGC" are built as SMILES, without OPSIN.`;
-    const neu = `  ${MARK} 中文俗名先查内置表：中文名 OPSIN 读不了（它只认英文系统名）。
-  // 放在核酸/肽链之前：中文名不会与这些前缀冲突，且离线可用、无需联网。
+    // 在 nameToSmiles 的自有词典之后插入（必须在 `if (!opsin) return undefined` 之前，
+    // 否则 OPSIN 未加载时中文表永远查不到——v1.1.3 正是这个结构）。
+    const anchors = [
+      // v1.1.3：CAS/自有词典之后，核酸/肽链之前
+      {
+        old: `  const cas = casNumber(s), mine = own.get(commonKey(s)) ?? (cas ? own.get(commonKey(cas)) : undefined);
+  if (mine) return mine.smiles;`,
+        neu: `  const cas = casNumber(s), mine = own.get(commonKey(s)) ?? (cas ? own.get(commonKey(cas)) : undefined);
+  if (mine) return mine.smiles;
+  ${MARK} 中文俗名先查内置表：OPSIN 只认英文系统名，中文名它读不了；离线可用。
+  const cn = cnNameSmiles(s);
+  if (cn) return cn;`,
+      },
+      // v1.1.2：旧注释行
+      {
+        old: `  // "rna: AACGUU" and "dna: ATGC" are built as SMILES, without OPSIN.`,
+        neu: `  ${MARK} 中文俗名先查内置表：中文名 OPSIN 读不了（它只认英文系统名）。
   const cn = cnNameSmiles(s);
   if (cn) return cn;
-  // "rna: AACGUU" and "dna: ATGC" are built as SMILES, without OPSIN.`;
-    if (!t.includes(old)) { console.error('!! 找不到 nameToSmiles 插入点'); process.exit(1); }
-    t = t.replace(old, neu);
+  // "rna: AACGUU" and "dna: ATGC" are built as SMILES, without OPSIN.`,
+      },
+    ];
+    const hit = anchors.find((a) => t.includes(a.old));
+    if (!hit) { console.error('!! 找不到 nameToSmiles 插入点（版本结构未知）'); process.exit(1); }
+    t = t.replace(hit.old, hit.neu);
 
     // 追加辅助函数（放在 nameToSmiles 之后）
     const helper = `

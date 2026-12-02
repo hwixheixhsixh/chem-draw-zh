@@ -16,20 +16,20 @@ let n = 0;
 {
   const p = rel('src/RichBox.tsx');
   let t = fs.readFileSync(p, 'utf8');
-  if (t.includes('isComposing')) { console.log('[1/2] RichBox.tsx 已打过补丁'); }
+  // 判据必须用本补丁自己的标记：上游 v1.1.3 的 onInput 里也有 isComposing，
+  // 用 t.includes('isComposing') 会误判为"已打过补丁"而整步跳过（曾真的漏打）。
+  if (t.includes('合成期间（拼音选字）')) { console.log('[1/4] RichBox.tsx 已打过补丁'); }
   else {
-    const old = `      onKeyDown={(e) => {
-        // A new line with Return (as ChemDraw's captions, unless its preference asks for Option-Return), and always with
-        // Option- or Shift-Return; the browser's own bold, italic and underline are not used (Octet's are).
-        if (e.key === "Enter" && (e.shiftKey || e.altKey || p.returnNewLine)) { e.preventDefault(); insert("\\n"); return; }`;
-    const neu = `      onKeyDown={(e) => {
-        // [cjk-patch] 输入法合成期间（拼音选字）：Enter 用于确认候选词，不应在这里换行或提交
-        if (e.nativeEvent.isComposing || (e.nativeEvent as KeyboardEvent).keyCode === 229) return;
-        // A new line with Return (as ChemDraw's captions, unless its preference asks for Option-Return), and always with
-        // Option- or Shift-Return; the browser's own bold, italic and underline are not used (Octet's are).
-        if (e.key === "Enter" && (e.shiftKey || e.altKey || p.returnNewLine)) { e.preventDefault(); insert("\\n"); return; }`;
-    if (!t.includes(old)) { console.error('!! RichBox.tsx 结构不符，跳过'); }
-    else { fs.writeFileSync(p, t.replace(old, neu), 'utf8'); n++; console.log('[1/2] RichBox.tsx：合成期 Enter 交给输入法'); }
+    // 版本无关：在 RichBox 唯一的 onKeyDown 首行之后插入守卫。
+    const anchor = '      onKeyDown={(e) => {\n';
+    const at = t.indexOf(anchor);
+    if (at < 0) { console.error('!! RichBox.tsx 找不到 onKeyDown'); }
+    else {
+      const guard = '        // [cjk-patch] 输入法合成期间（拼音选字）：Enter 用于确认候选词，不应在这里换行或提交\n        if (e.nativeEvent.isComposing || (e.nativeEvent as KeyboardEvent).keyCode === 229) return;\n';
+      t = t.slice(0, at + anchor.length) + guard + t.slice(at + anchor.length);
+      fs.writeFileSync(p, t, 'utf8'); n++;
+      console.log('[1/4] RichBox.tsx：合成期 Enter 交给输入法');
+    }
   }
 }
 
